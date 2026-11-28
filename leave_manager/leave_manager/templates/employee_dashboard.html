@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}My leave - Leave Manager{% endblock %}
+{% block content %}
+<section class="balance-panel">
+  <div>
+    <h1>My leave</h1>
+    <p class="muted">Sundays are not counted as leave days.</p>
+    <a class="btn btn-primary" href="{{ url_for('apply_leave') }}">Apply for leave</a>
+  </div>
+  <div class="balance">
+    <div class="balance-number">{{ g.user.balance }}<span> of {{ annual_leave }} days left</span></div>
+    <div class="days" aria-hidden="true">
+      {% for i in range(annual_leave) %}
+        <i class="{{ 'day left' if i < g.user.balance else 'day used' }}"></i>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Request history</h2>
+  {% if leave_requests %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Applied on</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+      {% for r in leave_requests %}
+        <tr>
+          <td>{{ r.from_date | pretty_date }}</td>
+          <td>{{ r.to_date | pretty_date }}</td>
+          <td>{{ r.days }}</td>
+          <td class="reason">{{ r.reason }}</td>
+          <td>{{ r.applied_on[:10] | pretty_date }}</td>
+          <td><span class="badge badge-{{ r.status | lower }}">{{ r.status }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">No leave requests yet. Use <a href="{{ url_for('apply_leave') }}">Apply for leave</a> to send your first one.</p>
+  {% endif %}
+</section>
+{% endblock %}

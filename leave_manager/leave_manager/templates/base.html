@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Leave Manager{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">Leave Manager</a>
+    {% if g.user %}
+    <nav class="nav">
+      {% if g.user.role == 'employee' %}
+        <a href="{{ url_for('employee_dashboard') }}">My leave</a>
+        <a href="{{ url_for('apply_leave') }}">Apply for leave</a>
+      {% else %}
+        <a href="{{ url_for('manager_dashboard') }}">Approvals</a>
+      {% endif %}
+      <span class="who">{{ g.user.full_name }} <small>({{ g.user.role }})</small></span>
+      <form method="post" action="{{ url_for('logout') }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-ghost">Log out</button>
+      </form>
+    </nav>
+    {% endif %}
+  </header>
+
+  <main class="page">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}" role="alert">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

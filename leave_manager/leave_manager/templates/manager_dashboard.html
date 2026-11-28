@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Approvals - Leave Manager{% endblock %}
+{% block content %}
+<h1>Pending requests</h1>
+
+<section class="card">
+  {% if pending %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Employee</th><th>From</th><th>To</th><th>Days</th><th>Balance</th><th>Reason</th><th>Decision</th></tr>
+      </thead>
+      <tbody>
+      {% for r in pending %}
+        <tr>
+          <td><strong>{{ r.full_name }}</strong></td>
+          <td>{{ r.from_date | pretty_date }}</td>
+          <td>{{ r.to_date | pretty_date }}</td>
+          <td>{{ r.days }}</td>
+          <td class="{{ 'over' if r.days > r.balance else '' }}">{{ r.balance }}{% if r.days > r.balance %} (too low){% endif %}</td>
+          <td class="reason">{{ r.reason }}</td>
+          <td class="decision">
+            <form method="post" action="{{ url_for('decide_request', request_id=r.id, action='approve') }}" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-approve">Approve</button>
+            </form>
+            <form method="post" action="{{ url_for('decide_request', request_id=r.id, action='reject') }}" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-reject">Reject</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">Nothing is waiting for your decision.</p>
+  {% endif %}
+</section>
+
+<div class="two-col">
+  <section class="card">
+    <h2>Recent decisions</h2>
+    {% if decisions %}
+    <div class="table-wrap">
+      <table class="table compact">
+        <thead><tr><th>Employee</th><th>Dates</th><th>Days</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for r in decisions %}
+          <tr>
+            <td>{{ r.full_name }}</td>
+            <td>{{ r.from_date }} to {{ r.to_date }}</td>
+            <td>{{ r.days }}</td>
+            <td><span class="badge badge-{{ r.status | lower }}">{{ r.status }}</span></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="empty">No decisions made yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Team balances</h2>
+    <div class="table-wrap">
+      <table class="table compact">
+        <thead><tr><th>Employee</th><th>Days left</th><th>Account</th></tr></thead>
+        <tbody>
+        {% for e in employees %}
+          <tr>
+            <td>{{ e.full_name }}</td>
+            <td>{{ e.balance }}</td>
+            <td>
+              {% if e.is_locked %}
+              <form method="post" action="{{ url_for('unlock_account', user_id=e.id) }}" class="inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <span class="badge badge-rejected">Locked</span>
+                <button type="submit" class="btn btn-small">Unlock</button>
+              </form>
+              {% else %}
+              <span class="badge badge-approved">Active</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

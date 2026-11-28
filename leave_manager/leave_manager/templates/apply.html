@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Apply for leave - Leave Manager{% endblock %}
+{% block content %}
+<section class="card form-card">
+  <h1>Apply for leave</h1>
+  <p class="muted">You have <strong>{{ g.user.balance }}</strong> day(s) left. Sundays are not counted.</p>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row">
+      <div>
+        <label for="from_date">From date</label>
+        <input id="from_date" name="from_date" type="date" min="{{ today }}" value="{{ form.from_date }}" required>
+      </div>
+      <div>
+        <label for="to_date">To date</label>
+        <input id="to_date" name="to_date" type="date" min="{{ today }}" value="{{ form.to_date }}" required>
+      </div>
+    </div>
+    <label for="reason">Reason</label>
+    <textarea id="reason" name="reason" rows="4" maxlength="300" required>{{ form.reason }}</textarea>
+    <div class="actions">
+      <button type="submit" class="btn btn-primary">Send request</button>
+      <a class="btn btn-ghost" href="{{ url_for('employee_dashboard') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

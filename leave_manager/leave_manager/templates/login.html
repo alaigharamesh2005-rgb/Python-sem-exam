@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Log in - Leave Manager{% endblock %}
+{% block content %}
+<section class="login-card">
+  <h1>Log in</h1>
+  <p class="muted">Use the username and password given to you by your company.</p>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button type="submit" class="btn btn-primary btn-block">Log in</button>
+  </form>
+  <details class="demo">
+    <summary>Demo accounts</summary>
+    <table class="table compact">
+      <tr><th>Role</th><th>Username</th><th>Password</th></tr>
+      <tr><td>Manager</td><td>manager</td><td>manager123</td></tr>
+      <tr><td>Employee</td><td>alice</td><td>alice123</td></tr>
+      <tr><td>Employee</td><td>bob</td><td>bob123</td></tr>
+      <tr><td>Employee</td><td>carol</td><td>carol123</td></tr>
+      <tr><td>Employee</td><td>dave</td><td>dave123</td></tr>
+    </table>
+  </details>
+</section>
+{% endblock %}
